@@ -38,6 +38,7 @@ enum Layout : int {
 	LAYOUT_WIDE_PILE = 4, // the benchmark pile: 32 columns wide, levels stacked with an offset
 	LAYOUT_TOWER = 5, // interactor-avbd-guest's frontier tower: one column, 2 cm gaps
 	LAYOUT_BLOCK = 6, // interactor-avbd-guest's frontier block: a side^3 cube of cubes, 2 cm vertical gaps
+	LAYOUT_CHAIR_PERSON = 7, // interactor-avbd-guest's person seated on a chair, 55 cubes (Engine.lean CHAIR_PERSON)
 };
 
 void initialize(size_t p_temporary_bytes);

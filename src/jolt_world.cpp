@@ -150,6 +150,34 @@ RVec3 start_position(int p_index, int p_count, int p_layout) {
 	if (p_layout == LAYOUT_TOWER) {
 		return RVec3(0.0, 0.12 + p_index * 0.22, 0.0);
 	}
+	if (p_layout == LAYOUT_CHAIR_PERSON) {
+		// (x, level, z) in half-cube steps, z towards the back; the same order as Engine.lean CHAIR_PERSON.
+		static int cells[55][3];
+		static bool built = false;
+		if (!built) {
+			int n = 0;
+			auto put = [&](int x, int level, int z) { cells[n][0] = x; cells[n][1] = level; cells[n][2] = z; n++; };
+			for (int level = 0; level < 3; level++)
+				for (int x : {-1, 1})
+					for (int z : {-1, 1}) put(x, level, z);
+			for (int level = 0; level < 6; level++)
+				for (int x : {-1, 1}) put(x, level, 3);
+			for (int level = 0; level < 4; level++)
+				for (int x : {-3, 3}) put(x, level, 1);
+			for (int x : {-1, 1})
+				for (int z : {-1, 1}) put(x, 3, z);
+			for (int level = 0; level < 4; level++)
+				for (int x : {-1, 1}) put(x, level, -3);
+			for (int level = 4; level < 7; level++)
+				for (int x : {-1, 1}) put(x, level, 1);
+			for (int level = 4; level < 6; level++)
+				for (int x : {-3, 3}) put(x, level, 1);
+			put(0, 7, 1);
+			built = true;
+		}
+		const int *c = cells[p_index % 55];
+		return RVec3(c[0] * 0.5 * 0.21, 0.12 + c[1] * 0.22, c[2] * 0.5 * 0.21);
+	}
 	if (p_layout == LAYOUT_BLOCK) {
 		int side = 1;
 		while ((side + 1) * (side + 1) * (side + 1) <= p_count) {
