@@ -146,6 +146,18 @@ double clamp(double p_value, double p_limit) { return std::max(-p_limit, std::mi
 // Start positions in the Godot frame (Y up). The first four layouts are the MuJoCo guest's, with its Z-up
 // (x, y, z) mapped to (x, z, -y).
 RVec3 start_position(int p_index, int p_count, int p_layout) {
+	// The AVBD frontier layouts, already in the Godot frame (interactor-avbd-guest Engine.lean harnessPosition).
+	if (p_layout == LAYOUT_TOWER) {
+		return RVec3(0.0, 0.12 + p_index * 0.22, 0.0);
+	}
+	if (p_layout == LAYOUT_BLOCK) {
+		int side = 1;
+		while ((side + 1) * (side + 1) * (side + 1) <= p_count) {
+			side++;
+		}
+		const int ix = p_index % side, iz = (p_index / side) % side, iy = p_index / (side * side);
+		return RVec3((ix - (side - 1) * 0.5) * 0.201, 0.12 + iy * 0.22, (iz - (side - 1) * 0.5) * 0.201);
+	}
 	double x, y, z;
 	switch (p_layout) {
 		case LAYOUT_SPARSE: {

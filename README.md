@@ -39,6 +39,10 @@ At fork commit `fb3afa4944` these scenarios pass: determinism (bit-identical dou
 | 256 (4) | 9,864,235 | 107 | 0.86 |
 | 1000 (4) | 40,937,079 | 444 | 4.3 |
 
+The interactor-avbd-guest frontier layouts, 5 (a tower) and 6 (a block), measured with that repository's probe on
+2026-12-06 (FlowRV instructions per tick, all awake): 16 (0) 215,203; 8 (5) 194,284; 27 (6) 2,138,359; 64 (6)
+6,312,781; 125 (6) 14,541,536; 216 (6) 27,534,956.
+
 For comparison, the MuJoCo guest's 16-cube world takes about 1.15M instructions per settling tick, and 14.7 ms per tick in contact. FlowRV runs about 11 ns per guest instruction, about 100–145× slower than native, so the interpreter is the limit, not the engine.
 
 ## Licence
