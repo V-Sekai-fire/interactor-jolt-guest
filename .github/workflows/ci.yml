@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - name: Build the guest ELF and the benchmark
+        run: nix build .#guest .#bench -L
+      - name: Checks (the guest is static rv64; two benchmark runs end on one digest)
+        run: nix flake check -L
+      - name: Benchmark (native, one thread, every cube awake)
+        run: |
+          for cubes in 16 256 1000 3000; do nix run .#bench -- $cubes 4 120 0; done
+      - name: Collect the ELF
+        run: |
+          mkdir -p dist
+          cp result/share/jolt_world_guest.elf result/share/jolt_world_guest.elf.sha256 dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jolt-world-guest
+          path: dist/

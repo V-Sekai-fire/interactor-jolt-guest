@@ -1,0 +1,63 @@
+{
+  "nodes": {
+    "jolt": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794689415,
+        "narHash": "sha256-Kld0Mf9VBjMfIlv2ehtRLcoLzeWELnFa7/PZiAdTfj8=",
+        "owner": "jrouwe",
+        "repo": "JoltPhysics",
+        "rev": "cf16769bb0ede9c45d57d06068ff0689e9702f5c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jrouwe",
+        "ref": "v5.7.0",
+        "repo": "JoltPhysics",
+        "type": "github"
+      }
+    },
+    "netphys": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796533317,
+        "narHash": "sha256-bfqiUN7zyoFGe+bd7iYAqJeA/tqE8yiPnfVovUC/V1Y=",
+        "owner": "V-Sekai-fire",
+        "repo": "datasource-foundationdb",
+        "rev": "129a92733e9fd3ac9c9f9bd7734e0bcbfcf9cd4c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "V-Sekai-fire",
+        "repo": "datasource-foundationdb",
+        "rev": "129a92733e9fd3ac9c9f9bd7734e0bcbfcf9cd4c",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "jolt": "jolt",
+        "netphys": "netphys",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

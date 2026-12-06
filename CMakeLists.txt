@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 K. S. Ernest (iFire) Lee
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20)
+project(interactor_jolt_guest CXX)
+
+set(JOLT_SOURCE "" CACHE PATH "A JoltPhysics source tree")
+set(NETPHYS_HEADERS "" CACHE PATH "The directory holding netphys_hand_track.h and its two headers")
+if(NOT EXISTS "${JOLT_SOURCE}/Build/CMakeLists.txt" OR NOT EXISTS "${NETPHYS_HEADERS}/netphys_hand_track.h")
+	message(FATAL_ERROR "set JOLT_SOURCE and NETPHYS_HEADERS (the flake does)")
+endif()
+
+# The deterministic form: the same results on every platform, double-precision positions, one thread.
+set(CROSS_PLATFORM_DETERMINISTIC ON CACHE BOOL "" FORCE)
+set(DOUBLE_PRECISION ON CACHE BOOL "" FORCE)
+set(FLOATING_POINT_EXCEPTIONS_ENABLED OFF CACHE BOOL "" FORCE)
+set(INTERPROCEDURAL_OPTIMIZATION OFF CACHE BOOL "" FORCE)
+set(ENABLE_ALL_WARNINGS OFF CACHE BOOL "" FORCE)
+set(ENABLE_OBJECT_STREAM OFF CACHE BOOL "" FORCE)
+set(DEBUG_RENDERER_IN_DEBUG_AND_RELEASE OFF CACHE BOOL "" FORCE)
+set(PROFILER_IN_DEBUG_AND_RELEASE OFF CACHE BOOL "" FORCE)
+set(GENERATE_DEBUG_SYMBOLS OFF CACHE BOOL "" FORCE)
+set(ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+add_subdirectory("${JOLT_SOURCE}/Build" jolt EXCLUDE_FROM_ALL)
+
+add_library(jolt_world STATIC src/jolt_world.cpp)
+target_link_libraries(jolt_world PUBLIC Jolt)
+target_include_directories(jolt_world PRIVATE "${NETPHYS_HEADERS}" PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_features(jolt_world PUBLIC cxx_std_17)
+target_compile_options(jolt_world PUBLIC -O2 -ffp-contract=off -fno-fast-math -fno-exceptions -fno-rtti)
+
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "riscv64")
+	add_executable(jolt_world_guest src/guest_main.cpp)
+	target_link_libraries(jolt_world_guest PRIVATE jolt_world)
+	target_link_options(jolt_world_guest PRIVATE -static)
+	set_target_properties(jolt_world_guest PROPERTIES OUTPUT_NAME jolt_world_guest.elf)
+	install(TARGETS jolt_world_guest RUNTIME DESTINATION share)
+else()
+	add_executable(jolt_bench src/bench_main.cpp)
+	target_link_libraries(jolt_bench PRIVATE jolt_world)
+	add_executable(hold_test tests/hold_test.cpp)
+	target_link_libraries(hold_test PRIVATE jolt_world)
+	install(TARGETS jolt_bench hold_test RUNTIME DESTINATION bin)
+endif()
