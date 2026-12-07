@@ -528,6 +528,15 @@ int tick(const uint8_t* p_input, size_t p_input_length) {
 
 int cube_count() { return (int)g_world.cubes.size(); }
 
+void set_cube(int p_index, const double* p_state) {
+	BodyInterface& bodies = g_world.physics->GetBodyInterfaceNoLock();
+	const BodyID body = g_world.cubes[(size_t)p_index].body;
+	const Quat rotation = Quat((float)p_state[4], (float)p_state[5], (float)p_state[6], (float)p_state[3]).Normalized();
+	bodies.SetPositionAndRotation(body, RVec3(p_state[0], p_state[1], p_state[2]), rotation, EActivation::Activate);
+	bodies.SetLinearAndAngularVelocity(body, Vec3((float)p_state[7], (float)p_state[8], (float)p_state[9]),
+	                                   Vec3((float)p_state[10], (float)p_state[11], (float)p_state[12]));
+}
+
 size_t output_bytes() { return OUT_HEADER + g_world.cubes.size() * POSE_BYTES; }
 
 uint64_t digest() {

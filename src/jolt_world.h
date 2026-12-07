@@ -49,6 +49,8 @@ int tick(const uint8_t* p_input, size_t p_input_length);
 size_t output_bytes();
 void emit(uint8_t* r_output, uint32_t p_tick);
 uint64_t digest();
+// Cube i's state: position 3, rotation w x y z, linear velocity 3, angular velocity 3, world frame.
+void set_cube(int p_index, const double* p_state);
 int cube_count();
 
 } // namespace jolt_world

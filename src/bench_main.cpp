@@ -24,7 +24,21 @@ int main(int p_argc, char** p_argv) {
 	const int ticks = std::atoi(p_argv[3]);
 	const bool sleeping = p_argc > 4 && std::atoi(p_argv[4]) != 0;
 	jolt_world::initialize(256u << 20);
-	jolt_world::reset(cubes, layout, sleeping);
+	// JOLT_START=<file>: one cube per line, "px py pz qw qx qy qz vx vy vz wx wy wz" as integers scaled by 1e9,
+	// replacing the layout (the differential suite against AVBD and MuJoCo).
+	std::vector<std::vector<double>> start_rows;
+	if (const char* start = std::getenv("JOLT_START")) {
+		FILE* file = std::fopen(start, "r");
+		long long v[13];
+		while (file && std::fscanf(file, "%lld %lld %lld %lld %lld %lld %lld %lld %lld %lld %lld %lld %lld", v, v + 1, v + 2, v + 3,
+		                           v + 4, v + 5, v + 6, v + 7, v + 8, v + 9, v + 10, v + 11, v + 12) == 13) {
+			start_rows.emplace_back();
+			for (long long x : v) start_rows.back().push_back((double)x / 1e9);
+		}
+		if (file) std::fclose(file);
+	}
+	jolt_world::reset(start_rows.empty() ? cubes : (int)start_rows.size(), start_rows.empty() ? layout : 0, sleeping);
+	for (size_t i = 0; i < start_rows.size(); i++) jolt_world::set_cube((int)i, start_rows[i].data());
 	// Settled pose after the drop (tick 60) against the end: the frontier harness's worst vertical drift.
 	std::vector<double> settled;
 	double worst_drift = 0.0;
@@ -45,6 +59,7 @@ int main(int p_argc, char** p_argv) {
 	// JOLT_DUMP=<file>: start and end pose of every cube, "i px py pz qw qx qy qz" per line, for the MuJoCo oracle.
 	const char* dump = std::getenv("JOLT_DUMP");
 	const std::vector<double> start_poses = poses();
+	FILE* trace = std::getenv("JOLT_TRACE") ? std::fopen(std::getenv("JOLT_TRACE"), "w") : nullptr;
 	std::vector<double> milliseconds;
 	milliseconds.reserve((size_t)ticks);
 	int awake = 0;
@@ -54,7 +69,15 @@ int main(int p_argc, char** p_argv) {
 		const auto end = std::chrono::steady_clock::now();
 		milliseconds.push_back(std::chrono::duration<double, std::milli>(end - start).count());
 		if (tick == 59) heights(settled);
+		if (trace != nullptr) {
+			const std::vector<double> now = poses();
+			for (int i = 0; i < jolt_world::cube_count(); i++) {
+				const double* p = &now[(size_t)i * 7];
+				std::fprintf(trace, "%d %d %.6f %.6f %.6f %.6f %.6f %.6f %.6f\n", tick + 1, i, p[0], p[1], p[2], p[3], p[4], p[5], p[6]);
+			}
+		}
 	}
+	if (trace != nullptr) std::fclose(trace);
 	if (dump != nullptr) {
 		FILE* file = std::fopen(dump, "w");
 		const std::vector<double> end_poses = poses();
