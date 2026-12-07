@@ -39,6 +39,7 @@ enum Layout : int {
 	LAYOUT_TOWER = 5, // interactor-avbd-guest's frontier tower: one column, 2 cm gaps
 	LAYOUT_BLOCK = 6, // interactor-avbd-guest's frontier block: a side^3 cube of cubes, 2 cm vertical gaps
 	LAYOUT_CHAIR_PERSON = 7, // interactor-avbd-guest's person seated on a chair, 55 cubes (Engine.lean CHAIR_PERSON)
+	LAYOUT_CPK = 8, // interactor-avbd-guest's scaled-down CPK world: players of 20 cubes (2 x 2 x 5) on a 2 m grid
 };
 
 void initialize(size_t p_temporary_bytes);

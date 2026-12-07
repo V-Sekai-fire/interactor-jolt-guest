@@ -147,6 +147,15 @@ double clamp(double p_value, double p_limit) { return std::max(-p_limit, std::mi
 // (x, y, z) mapped to (x, z, -y).
 RVec3 start_position(int p_index, int p_count, int p_layout) {
 	// The AVBD frontier layouts, already in the Godot frame (interactor-avbd-guest Engine.lean harnessPosition).
+	if (p_layout == LAYOUT_CPK) {
+		// Engine.lean cpkPosition: player p's cube k, side pitch 0.222, levels 0.22 apart.
+		const int players = (p_count + 19) / 20;
+		int side = 1;
+		while (side * side < players) side++;
+		const int player = p_index / 20, k = p_index % 20;
+		const double px = (player % side) - (side - 1) * 0.5, pz = (player / side) - (side - 1) * 0.5;
+		return RVec3(px * 2.0 + ((k % 2) - 0.5) * 0.222, 0.12 + (k / 4) * 0.22, pz * 2.0 + (((k / 2) % 2) - 0.5) * 0.222);
+	}
 	if (p_layout == LAYOUT_TOWER) {
 		return RVec3(0.0, 0.12 + p_index * 0.22, 0.0);
 	}
