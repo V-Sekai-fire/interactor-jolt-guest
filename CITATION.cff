@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "interactor-jolt-guest"
+abstract: "A cube world on Jolt Physics v5.7.0, built as a static rv64gc guest ELF. It speaks the same tick ABI as the MuJoCo world guest in datasource-foundationdb (fdbserver/workloads/guests/mjc_world_guest.c), so netphysd and resident_proof can load either one."
+type: software
+authors:
+  - family-names: "Lee"
+    given-names: "K. S. Ernest (iFire)"
+license: MIT
+repository-code: "https://github.com/V-Sekai-fire/interactor-jolt-guest"

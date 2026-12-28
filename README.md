@@ -2,7 +2,11 @@
 
 A cube world on [Jolt Physics](https://github.com/jrouwe/JoltPhysics) v5.7.0, built as a static rv64gc guest ELF. It speaks the same tick ABI as the MuJoCo world guest in [datasource-foundationdb](https://github.com/V-Sekai-fire/datasource-foundationdb) (`fdbserver/workloads/guests/mjc_world_guest.c`), so netphysd and `resident_proof` can load either one.
 
-## Build
+## What it is for
+
+It lets netphysd step its cube world with Jolt, and it is the engine that `interactor-avbd-guest` is measured against.
+
+## Build and run
 
 ```sh
 nix build .#guest   # result/share/jolt_world_guest.elf (static RISC-V, double-float ABI)
@@ -44,6 +48,10 @@ The interactor-avbd-guest frontier layouts, 5 (a tower) and 6 (a block), measure
 6,312,781; 125 (6) 14,541,536; 216 (6) 27,534,956.
 
 For comparison, the MuJoCo guest's 16-cube world takes about 1.15M instructions per settling tick, and 14.7 ms per tick in contact. FlowRV runs about 11 ns per guest instruction, about 100–145× slower than native, so the interpreter is the limit, not the engine.
+
+## Status
+
+The `ci` workflow builds the guest and runs `nix flake check`.
 
 ## Licence
 
