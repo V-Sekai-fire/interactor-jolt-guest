@@ -9,6 +9,12 @@ It lets netphysd step its cube world with Jolt, and it is the engine that `inter
 ## Build and run
 
 ```sh
+tools/build.sh --out build
+```
+
+This writes the ELF with a list of the commits it was built against and the licences of what is linked into it. It runs `nix build .#guest` and writes down the pinned inputs.
+
+```sh
 nix build .#guest   # result/share/jolt_world_guest.elf (static RISC-V, double-float ABI)
 nix build .#bench   # the same world, native: jolt_bench and hold_test
 nix flake check     # the guest is static rv64; two benchmark runs end on one digest
@@ -51,7 +57,7 @@ For comparison, the MuJoCo guest's 16-cube world takes about 1.15M instructions 
 
 ## Status
 
-The `ci` workflow builds the guest and runs `nix flake check`.
+The `ci` workflow builds the guest and runs `nix flake check`, and releases the ELF from `main`.
 
 ## Licence
 

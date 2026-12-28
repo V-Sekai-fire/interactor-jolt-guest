@@ -22,10 +22,30 @@ jobs:
         run: |
           for cubes in 16 256 1000 3000; do nix run .#bench -- $cubes 4 120 0; done
       - name: Collect the ELF
-        run: |
-          mkdir -p dist
-          cp result/share/jolt_world_guest.elf result/share/jolt_world_guest.elf.sha256 dist/
+        run: tools/build.sh --out dist
       - uses: actions/upload-artifact@v4
         with:
-          name: jolt-world-guest
-          path: dist/
+          name: guest-elf-double-${{ github.sha }}
+          path: |
+            dist/*.elf
+            dist/*.elf.*.txt
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: guest-elf-*-${{ github.sha }}
+          path: elfs
+          merge-multiple: true
+      - name: The release, tagged with the commit's Go pseudo-version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release.sh elfs
